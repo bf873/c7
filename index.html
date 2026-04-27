@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOID • STUDIO</title>
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --text: #f0f0f0;
+            --accent: #d4af37;
+            --gray: #555555;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            overflow-x: hidden;
+            line-height: 1.1;
+            cursor: none;
+        }
+        
+        /* Custom Cursor */
+        #cursor {
+            position: fixed;
+            width: 28px;
+            height: 28px;
+            border: 1px solid rgba(212, 175, 55, 0.6);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transition: width 0.4s cubic-bezier(0.23, 1, 0.32, 1), 
+                        height 0.4s cubic-bezier(0.23, 1, 0.32, 1),
+                        background 0.3s ease;
+            display: none;
+        }
+        
+        #cursor.active {
+            width: 12px;
+            height: 12px;
+            background: var(--accent);
+        }
+        
+        /* Typography */
+        .kinetic-text {
+            font-size: clamp(4rem, 12vw, 14rem);
+            font-weight: 900;
+            line-height: 0.85;
+            letter-spacing: -0.05em;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .kinetic-text span {
+            display: inline-block;
+            transition: transform 1.2s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        .section {
+            min-height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Background Layers */
+        .bg-layer {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 30% 40%, rgba(212, 175, 55, 0.03) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        /* Hero */
+        #hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: #0a0a0a;
+        }
+        
+        #hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent 60%, var(--bg) 95%);
+            z-index: 1;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 1400px;
+            padding: 0 40px;
+        }
+        
+        .hero-main {
+            font-size: clamp(5.5rem, 18vw, 18rem);
+            font-weight: 900;
+            line-height: 0.78;
+            letter-spacing: -0.07em;
+            color: transparent;
+            -webkit-text-stroke: 1.5px rgba(240, 240, 240, 0.15);
+            transition: all 1.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        .hero-main:hover {
+            -webkit-text-stroke-color: rgba(212, 175, 55, 0.4);
+        }
+        
+        .subline {
+            font-size: 1.1rem;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            opacity: 0.6;
+            margin-top: 2rem;
+            font-weight: 400;
+        }
+        
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            gap: 60px;
+            font-size: 0.95rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+        
+        nav a {
+            color: var(--text);
+            text-decoration: none;
+            opacity: 0.7;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+        }
+        
+        nav a:hover {
+            opacity: 1;
+            color: var(--accent);
+        }
+        
+        nav a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1px;
+            bottom: -4px;
+            left: 0;
+            background: var(--accent);
+            transition: width 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        nav a:hover::after {
+            width: 100%;
+        }
+        
+        /* Position */
+        #position {
+            background: #0a0a0a;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .position-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8vw;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 8vw;
+        }
+        
+        .position-left {
+            font-size: 3.8rem;
+            line-height: 1.05;
+            font-weight: 700;
+            letter-spacing: -0.04em;
+        }
+        
+        .position-right {
+            font-size: 1.35rem;
+            line-height: 1.6;
+            opacity: 0.85;
+            padding-top: 3rem;
+        }
+        
+        /* Services - Dynamic Grid */
+        #services {
+            background: #111;
+            position: relative;
+        }
+        
+        .services-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 12vh 8vw;
+        }
+        
+        .services-title {
+            font-size: 2.2rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            margin-bottom: 8vh;
+            opacity: 0.6;
+        }
+        
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 4vw;
+        }
+        
+        .service-card {
+            background: rgba(255,255,255,0.015);
+            padding: 4rem 3.5rem;
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .service-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(212,175,55,0.08), transparent);
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+        
+        .service-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-20px);
+        }
+        
+        .service-card:hover::before {
+            opacity: 1;
+        }
+        
+        .service-number {
+            font-size: 1.1rem;
+            letter-spacing: 0.4em;
+            opacity: 0.4;
+            margin-bottom: 1.5rem;
+        }
+        
+        .service-name {
+            font-size: 2.1rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 2rem;
+        }
+        
+        .service-desc {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            opacity: 0.75;
+            max-width: 32ch;
+        }
+        
+        /* Philosophy */
+        #philosophy {
+            background: var(--bg);
+            position: relative;
+        }
+        
+        .philosophy-content {
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 20vh 40px;
+            font-size: 2.4rem;
+            line-height: 1.25;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            text-align: center;
+        }
+        
+        /* Capabilities */
+        #capabilities {
+            background: #0a0a0a;
+            position: relative;
+        }
+        
+        .capabilities-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 18vh 8vw 22vh;
+        }
+        
+        .cap-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 12vh;
+        }
+        
+        .cap-title {
+            font-size: 3.6rem;
+            line-height: 1;
+            font-weight: 900;
+        }
+        
+        .cap-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6vh;
+        }
+        
+        .cap-item {
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            gap: 8vw;
+            align-items: start;
+            padding-bottom: 6vh;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        
+        .cap-label {
+            font-size: 1.05rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            opacity: 0.5;
+            padding-top: 8px;
+        }
+        
+        .cap-content {
+            font-size: 1.65rem;
+            line-height: 1.4;
+            font-weight: 500;
+        }
+        
+        /* Final CTA */
+        #cta {
+            min-height: 100vh;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            text-align: center;
+            overflow: hidden;
+        }
+        
+        .cta-content {
+            z-index: 2;
+            max-width: 860px;
+            padding: 0 30px;
+        }
+        
+        .cta-headline {
+            font-size: clamp(3.8rem, 9vw, 9rem);
+            font-weight: 900;
+            line-height: 0.9;
+            letter-spacing: -0.06em;
+            margin-bottom: 2.5rem;
+        }
+        
+        .cta-support {
+            font-size: 1.35rem;
+            opacity: 0.75;
+            max-width: 38ch;
+            margin: 0 auto 4rem;
+            line-height: 1.6;
+        }
+        
+        .email-cta {
+            display: inline-block;
+            font-size: 1.45rem;
+            letter-spacing: 0.05em;
+            padding: 28px 68px;
+            border: 2px solid var(--accent);
+            color: var(--accent);
+            text-decoration: none;
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .email-cta:hover {
+            background: var(--accent);
+            color: #0a0a0a;
+            transform: scale(1.03);
+        }
+        
+        .email-cta::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 40%;
+            height: 400%;
+            background: linear-gradient(
+                120deg,
+                transparent,
+                rgba(255,255,255,0.4),
+                transparent
+            );
+            transform: skewX(-25deg);
+            animation: shine 4s infinite;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-150%) skewX(-25deg); }
+            20% { transform: translateX(400%) skewX(-25deg); }
+            100% { transform: translateX(400%) skewX(-25deg); }
+        }
+        
+        /* Scroll indicators */
+        .scroll-hint {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            letter-spacing: 0.3em;
+            opacity: 0.4;
+            z-index: 10;
+            animation: pulse 3s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+        
+        /* Mask reveal */
+        .mask-text {
+            position: relative;
+        }
+        
+        .mask-text::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            transform: scaleX(1);
+            transform-origin: left;
+            transition: transform 1.4s cubic-bezier(0.77, 0, 0.18, 1);
+        }
+        
+        .mask-text.revealed::after {
+            transform: scaleX(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div id="cursor"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="#position">Position</a>
+        <a href="#services">Systems</a>
+        <a href="#philosophy">Thought</a>
+        <a href="#capabilities">Range</a>
+    </nav>
+
+    <!-- HERO -->
+    <section id="hero" class="section">
+        <div class="bg-layer"></div>
+        <div class="hero-content">
+            <div class="kinetic-text">
+                <div class="hero-main" id="hero-main">VOID</div>
+            </div>
+            <div class="subline">Engineering visual systems that command attention</div>
+        </div>
+        
+        <div class="scroll-hint">SCROLL TO ENTER</div>
+    </section>
+
+    <!-- POSITION -->
+    <section id="position" class="section">
+        <div class="position-grid">
+            <div class="position-left">
+                We shape<br>digital presence<br>for those who<br>refuse to blend.
+            </div>
+            <div class="position-right">
+                Not marketing.<br>
+                Not branding.<br><br>
+                
+                Controlled visual language.<br>
+                Precise. Uncompromising.<br>
+                Built to convert the rarest clients.
+            </div>
+        </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="services" class="section">
+        <div class="services-container">
+            <div class="services-title">Core Systems</div>
+            
+            <div class="service-grid">
+                <!-- Service 1 -->
+                <div class="service-card" onclick="revealService(this)">
+                    <div class="service-number">01</div>
+                    <div class="service-name">Spatial Identity</div>
+                    <div class="service-desc">Immersive digital environments that feel architectural rather than designed.</div>
+                </div>
+                
+                <!-- Service 2 -->
+                <div class="service-card" onclick="revealService(this)">
+                    <div class="service-number">02</div>
+                    <div class="service-name">Kinetic Typography</div>
+                    <div class="service-desc">Type that moves with purpose. Every letter weighted. Every transition deliberate.</div>
+                </div>
+                
+                <!-- Service 3 -->
+                <div class="service-card" onclick="revealService(this)">
+                    <div class="service-number">03</div>
+                    <div class="service-name">Conversion Architecture</div>
+                    <div class="service-desc">Visual systems engineered so the final action feels like the only possible outcome.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PHILOSOPHY -->
+    <section id="philosophy" class="section">
+        <div class="philosophy-content mask-text" id="phil-text">
+            The most powerful work does not shout.<br>
+            It occupies space so completely that silence becomes authority.
+        </div>
+    </section>
+
+    <!-- CAPABILITIES -->
+    <section id="capabilities" class="section">
+        <div class="capabilities-wrapper">
+            <div class="cap-header">
+                <div class="cap-title">What we control</div>
+            </div>
+            
+            <div class="cap-list">
+                <div class="cap-item">
+                    <div class="cap-label">Motion</div>
+                    <div class="cap-content">Scroll-triggered transformations. Weighted easing. Nothing decorative.</div>
+                </div>
+                <div class="cap-item">
+                    <div class="cap-label">Depth</div>
+                    <div class="cap-content">Layered environments where foreground, midground and background interact with intent.</div>
+                </div>
+                <div class="cap-item">
+                    <div class="cap-label">Restraint</div>
+                    <div class="cap-content">Every pixel earns its place. Brutalist precision meets cinematic atmosphere.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section id="cta" class="section">
+        <div class="cta-content">
+            <div class="cta-headline">Ready to disappear<br>from the noise?</div>
+            <div class="cta-support">Send one precise inquiry. We respond only when the fit is absolute.</div>
+            
+            <a href="mailto:inquire@void.studio" class="email-cta" id="main-cta">
+                INQUIRE → 
+            </a>
+        </div>
+    </section>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.getElementById('cursor');
+        
+        function updateCursor(e) {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        }
+        
+        document.addEventListener('mousemove', (e) => {
+            if (!cursor.style.display || cursor.style.display === 'none') {
+                cursor.style.display = 'block';
+            }
+            updateCursor(e);
+        });
+        
+        // Hover interactions
+        document.querySelectorAll('a, .service-card, .email-cta').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursor.classList.add('active');
+            });
+            el.addEventListener('mouseleave', () => {
+                cursor.classList.remove('active');
+            });
+        });
+        
+        // Scroll-driven animations
+        let lastScroll = 0;
+        
+        function handleScroll() {
+            const scrollY = window.scrollY;
+            const heroMain = document.getElementById('hero-main');
+            
+            // Hero text subtle movement
+            if (heroMain) {
+                const progress = Math.min(scrollY / window.innerHeight, 1);
+                heroMain.style.transform = `translateY(${progress * 80}px)`;
+                heroMain.style.opacity = 1 - (progress * 0.6);
+            }
+            
+            lastScroll = scrollY;
+        }
+        
+        window.addEventListener('scroll', () => {
+            requestAnimationFrame(handleScroll);
+        });
+        
+        // Intersection Observer for reveals
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                    
+                    // Staggered reveals for service cards
+                    if (entry.target.classList.contains('service-card')) {
+                        const cards = document.querySelectorAll('.service-card');
+                        cards.forEach((card, index) => {
+                            setTimeout(() => {
+                                card.style.opacity = '1';
+                                card.style.transform = 'translateY(0)';
+                            }, index * 180);
+                        });
+                    }
+                }
+            });
+        }, {
+            threshold: 0.3,
+            rootMargin: "0px 0px -10% 0px"
+        });
+        
+        // Observe elements
+        function initObservers() {
+            // Observe philosophy text
+            const philText = document.getElementById('phil-text');
+            if (philText) observer.observe(philText);
+            
+            // Observe service cards
+            document.querySelectorAll('.service-card').forEach(card => {
+                observer.observe(card);
+                card.style.opacity = '0.3';
+                card.style.transform = 'translateY(60px)';
+                card.style.transition = 'all 1s cubic-bezier(0.23, 1, 0.32, 1)';
+            });
+            
+            // Observe capability items
+            document.querySelectorAll('.cap-item').forEach((item, i) => {
+                setTimeout(() => {
+                    observer.observe(item);
+                }, i * 200);
+            });
+        }
+        
+        // Service card interaction
+        function revealService(card) {
+            const desc = card.querySelector('.service-desc');
+            if (desc.style.maxHeight) {
+                desc.style.maxHeight = null;
+            } else {
+                desc.style.transition = 'max-height 0.8s cubic-bezier(0.23, 1, 0.32, 1)';
+                desc.style.maxHeight = desc.scrollHeight + "px";
+            }
+            
+            // Brief flash
+            card.style.transition = 'background 0.2s';
+            card.style.background = 'rgba(212, 175, 55, 0.06)';
+            setTimeout(() => {
+                card.style.background = 'rgba(255,255,255,0.015)';
+            }, 280);
+        }
+        
+        // Keyboard support for CTA
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '/' && document.activeElement.tagName !== "TEXTAREA" && document.activeElement.tagName !== "INPUT") {
+                const cta = document.getElementById('main-cta');
+                if (cta) {
+                    window.location.href = cta.href;
+                }
+            }
+        });
+        
+        // Initialize everything
+        function init() {
+            initObservers();
+            
+            // Initial hero pulse
+            setTimeout(() => {
+                const heroMain = document.getElementById('hero-main');
+                if (heroMain) {
+                    heroMain.style.transition = 'all 2.2s cubic-bezier(0.23, 1, 0.32, 1)';
+                }
+            }, 800);
+            
+            // Make sure cursor is visible on desktop
+            if (window.innerWidth > 1024) {
+                cursor.style.display = 'block';
+            }
+            
+            // Performance: throttle scroll
+            let ticking = false;
+            window.addEventListener('scroll', () => {
+                if (!ticking) {
+                    window.requestAnimationFrame(() => {
+                        handleScroll();
+                        ticking = false;
+                    });
+                    ticking = true;
+                }
+            });
+        }
+        
+        window.onload = init;
+    </script>
+</body>
+</html>
